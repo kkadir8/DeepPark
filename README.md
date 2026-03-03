@@ -88,7 +88,7 @@ DeepPark/
 ├── README.md
 ├── ABDULKADİR_GEDİK_..._FinalProjectReport.pdf  # Final raporu
 ├── ABDULKADİR_GEDİK_..._ProjeSunum.pdf           # Proje sunumu
-├── 2012-09-12/                  # Veri seti (PKLot) — aşağıdan indirilebilir
+├── 2012-09-12/                  # Veri seti (PKLot)
 │   ├── Empty/                   # 14.032 boş park yeri görüntüsü
 │   └── Occupied/                # 18.295 dolu park yeri görüntüsü
 ├── MobileNet/
@@ -98,8 +98,6 @@ DeepPark/
     ├── ABDULKADİR_GEDİK_..._ResNet18.ipynb     # Eğitim notebook'u
     └── Abdulkadir_Gedik_ResNet18.pth            # Eğitilmiş model ağırlıkları (43 MB)
 ```
-
-> ⚠️ **Not:** Veri seti (~132 MB, 32.327 görüntü) boyutu nedeniyle repoya dahil edilmemiştir. [PKLot Veri Seti](https://web.inf.ufpr.br/vri/databases/parking-lot-database/) sayfasından indirip `2012-09-12/` klasörüne yerleştirebilirsiniz.
 
 ---
 
