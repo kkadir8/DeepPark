@@ -1,121 +1,121 @@
-# DeepPark - Akıllı Otopark Doluluk Tespiti 🅿️
+# DeepPark — Smart Parking Lot Occupancy Detection 🅿️
 
-**Derin öğrenme tabanlı otopark doluluk tespit sistemi.** Güvenlik kamerası görüntülerinden park alanlarının boş veya dolu olduğunu yüksek doğrulukla sınıflandırır.
+**Deep learning-based parking lot occupancy detection system.** Classifies parking spaces as *Empty* or *Occupied* from surveillance camera images with near-perfect accuracy.
 
-> 📚 **İstanbul Topkapı Üniversitesi** — Derin Öğrenme Final Projesi  
+> 📚 **Istanbul Topkapi University** — Deep Learning Final Project  
 > 👤 **Abdulkadir Gedik** — 23040301069
 
 ---
 
-## 📌 Proje Özeti
+## Overview
 
-Bu projede, otopark güvenlik kamerası görüntüleri üzerinde **ikili sınıflandırma** (Empty / Occupied) yapılmaktadır. İki farklı derin öğrenme mimarisi (**MobileNetV3** ve **ResNet18**) transfer öğrenme ile eğitilip karşılaştırılmıştır.
+This project performs **binary image classification** (Empty vs. Occupied) on parking lot surveillance camera images. Two pretrained CNN architectures — **MobileNetV3-Large** and **ResNet18** — are fine-tuned via transfer learning and compared in terms of accuracy, speed, and model size.
 
-### Temel Özellikler
-- **Transfer Learning** ile önceden eğitilmiş ImageNet ağırlıkları kullanımı
-- **Data Augmentation** (yatay çevirme, döndürme, renk bozma) ile genelleme
-- **Stratified Split** (%80 eğitim / %20 test) ile sınıf dengesinin korunması
-- **GPU desteği** (CUDA, MPS, CPU otomatik algılama)
-
----
-
-## 📊 Veri Seti
-
-[PKLot Veri Seti](https://web.inf.ufpr.br/vri/databases/parking-lot-database/) — Otopark güvenlik kamerası görüntüleri.
-
-| Sınıf | Görüntü Sayısı | Açıklama |
-|-------|---------------:|----------|
-| **Empty** | 14.032 | Boş park alanı |
-| **Occupied** | 18.295 | Dolu park alanı |
-| **Toplam** | **32.327** | — |
-
-- **Görüntü Boyutu:** 224×224 px (yeniden boyutlandırılmış)
-- **Bölünme:** %80 Eğitim (25.861) / %20 Test (6.466)
+### Key Highlights
+- **Transfer Learning** with pretrained ImageNet weights
+- **Data Augmentation** (horizontal flip, rotation, color jitter) for better generalization
+- **Stratified Split** (80% train / 20% test) preserving class distribution
+- **Automatic GPU detection** (CUDA, Apple MPS, or CPU fallback)
 
 ---
 
-## 🏗️ Model Mimarileri
+## Dataset
 
-### 1. MobileNetV3-Large (Hız Odaklı)
-- Hafif ve mobil cihazlara uygun mimari
-- Sınıflandırıcı katmanı 2 sınıf için güncellendi
+[PKLot Dataset](https://web.inf.ufpr.br/vri/databases/parking-lot-database/) — Parking lot surveillance camera images.
+
+| Class | Images | Description |
+|-------|-------:|-------------|
+| **Empty** | 14,032 | Vacant parking space |
+| **Occupied** | 18,295 | Occupied parking space |
+| **Total** | **32,327** | — |
+
+- **Image Size:** 224×224 px (resized)
+- **Split:** 80% Train (25,861) / 20% Test (6,466)
+
+---
+
+## Model Architectures
+
+### 1. MobileNetV3-Large (Speed-Oriented)
+- Lightweight architecture suitable for mobile/edge deployment
+- Classifier head replaced for 2-class output
 - **Learning Rate:** 0.001 | **Optimizer:** Adam | **Batch Size:** 32
 
-### 2. ResNet18 (Endüstri Standardı)
-- Deep residual learning ile güçlü özellik çıkarımı
-- Son tam bağlantılı katman (fc) 2 sınıf için değiştirildi
+### 2. ResNet18 (Industry Standard)
+- Deep residual learning for robust feature extraction
+- Final fully-connected layer replaced for 2-class output
 - **Learning Rate:** 0.0001 | **Optimizer:** Adam | **Batch Size:** 32
 
-Her iki modelde de:
+**Shared configuration:**
 - **Loss Function:** CrossEntropyLoss
-- **Epoch:** 3
-- **Normalizasyon:** ImageNet standart (mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
+- **Epochs:** 3
+- **Normalization:** ImageNet standard (mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
 
 ---
 
-## 🏆 Sonuçlar
+## Results
 
-| Metrik | MobileNetV3 | ResNet18 |
+| Metric | MobileNetV3 | ResNet18 |
 |--------|:-----------:|:--------:|
-| **Accuracy** | %99.92 | %99.80 |
+| **Accuracy** | 99.92% | 99.80% |
 | **F1 Score** | 0.9992 | 0.9980 |
 | **ROC AUC** | ~1.0000 | ~1.0000 |
-| **Eğitim Süresi** | ~Daha hızlı | ~Daha yavaş |
-| **Model Boyutu** | 16 MB | 43 MB |
+| **Training Speed** | Faster | Slower |
+| **Model Size** | 16 MB | 43 MB |
 
-### Confusion Matrix Sonuçları
+### Confusion Matrices
 
-**MobileNetV3** (6.466 test görüntüsü üzerinde yalnızca 5 hata):
+**MobileNetV3** — only 5 misclassifications out of 6,466 test images:
 
-|  | Tahmin: Empty | Tahmin: Occupied |
+|  | Pred: Empty | Pred: Occupied |
 |--|:---:|:---:|
-| **Gerçek: Empty** | 2.803 | 3 |
-| **Gerçek: Occupied** | 2 | 3.658 |
+| **Actual: Empty** | 2,803 | 3 |
+| **Actual: Occupied** | 2 | 3,658 |
 
-**ResNet18** (6.466 test görüntüsü üzerinde 13 hata):
+**ResNet18** — 13 misclassifications out of 6,466 test images:
 
-|  | Tahmin: Empty | Tahmin: Occupied |
+|  | Pred: Empty | Pred: Occupied |
 |--|:---:|:---:|
-| **Gerçek: Empty** | 2.800 | 6 |
-| **Gerçek: Occupied** | 7 | 3.653 |
+| **Actual: Empty** | 2,800 | 6 |
+| **Actual: Occupied** | 7 | 3,653 |
 
 ---
 
-## 📁 Proje Yapısı
+## Project Structure
 
 ```
 DeepPark/
 ├── README.md
-├── ABDULKADİR_GEDİK_..._FinalProjectReport.pdf  # Final raporu
-├── ABDULKADİR_GEDİK_..._ProjeSunum.pdf           # Proje sunumu
-├── 2012-09-12/                  # Veri seti (PKLot)
-│   ├── Empty/                   # 14.032 boş park yeri görüntüsü
-│   └── Occupied/                # 18.295 dolu park yeri görüntüsü
+├── ABDULKADİR_GEDİK_..._FinalProjectReport.pdf  # Final report
+├── ABDULKADİR_GEDİK_..._ProjeSunum.pdf           # Project presentation
+├── 2012-09-12/                  # PKLot dataset
+│   ├── Empty/                   # 14,032 vacant parking space images
+│   └── Occupied/                # 18,295 occupied parking space images
 ├── MobileNet/
-│   ├── ABDULKADİR_GEDİK_..._MobileNet.ipynb   # Eğitim notebook'u
-│   └── Abdulkadir_Gedik_MobileNet.pth          # Eğitilmiş model ağırlıkları (16 MB)
+│   ├── ABDULKADİR_GEDİK_..._MobileNet.ipynb   # Training notebook
+│   └── Abdulkadir_Gedik_MobileNet.pth          # Trained weights (16 MB)
 └── ResNet18/
-    ├── ABDULKADİR_GEDİK_..._ResNet18.ipynb     # Eğitim notebook'u
-    └── Abdulkadir_Gedik_ResNet18.pth            # Eğitilmiş model ağırlıkları (43 MB)
+    ├── ABDULKADİR_GEDİK_..._ResNet18.ipynb     # Training notebook
+    └── Abdulkadir_Gedik_ResNet18.pth            # Trained weights (43 MB)
 ```
 
 ---
 
-## ⚙️ Kurulum ve Çalıştırma
+## Getting Started
 
-### Gereksinimler
+### Requirements
 
 ```bash
 pip install torch torchvision scikit-learn matplotlib seaborn numpy
 ```
 
-### Eğitimi Tekrar Çalıştırma
+### Re-training from Scratch
 
-1. İlgili notebook dosyasını açın (MobileNet veya ResNet18 klasörü)
-2. `VERI_YOLU` değişkenini veri setinizin yoluna güncelleyin
-3. Tüm hücreleri sırayla çalıştırın
+1. Open the relevant notebook (inside `MobileNet/` or `ResNet18/`)
+2. Update the `VERI_YOLU` variable to point to your local dataset path
+3. Run all cells sequentially
 
-### Eğitilmiş Modeli Yükleme (Inference)
+### Loading Pretrained Weights (Inference)
 
 ```python
 import torch
@@ -128,7 +128,7 @@ model.classifier[3] = nn.Linear(model.classifier[3].in_features, 2)
 model.load_state_dict(torch.load("MobileNet/Abdulkadir_Gedik_MobileNet.pth", map_location="cpu"))
 model.eval()
 
-# veya ResNet18
+# or ResNet18
 model = models.resnet18()
 model.fc = nn.Linear(model.fc.in_features, 2)
 model.load_state_dict(torch.load("ResNet18/Abdulkadir_Gedik_ResNet18.pth", map_location="cpu"))
@@ -137,26 +137,26 @@ model.eval()
 
 ---
 
-## 🛠️ Kullanılan Teknolojiler
+## Tech Stack
 
-| Teknoloji | Versiyon / Açıklama |
-|-----------|-------------------|
-| Python | 3.x |
-| PyTorch | Derin öğrenme framework'ü |
-| torchvision | Önceden eğitilmiş modeller ve veri dönüşümleri |
-| scikit-learn | Metrik hesaplama ve veri bölme |
-| matplotlib | Grafik ve görselleştirme |
-| seaborn | Confusion matrix ısı haritası |
-| NumPy | Sayısal işlemler |
+| Technology | Purpose |
+|------------|---------|
+| Python 3.x | Core language |
+| PyTorch | Deep learning framework |
+| torchvision | Pretrained models & data transforms |
+| scikit-learn | Metrics & stratified splitting |
+| matplotlib | Training loss plots & visualization |
+| seaborn | Confusion matrix heatmaps |
+| NumPy | Numerical operations |
 
 ---
 
-## 📜 Lisans
+## License
 
-Bu proje akademik amaçlı geliştirilmiştir.
+This project was developed for academic purposes at Istanbul Topkapi University.
 
 ---
 
 <p align="center">
-  <b>İstanbul Topkapı Üniversitesi — 2025</b>
+  <b>Istanbul Topkapi University — 2025</b>
 </p>
